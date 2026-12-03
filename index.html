@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-button-size="normal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#121212">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Padikkum Thunai — Offline-first accessible document reader PWA for blind and low-vision users.">
+  <title>Padikkum Thunai — Accessible Document Reader</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#controls-heading">Skip to controls</a>
+
+  <div class="app-shell">
+    <!-- Top Header & Live Status Announcements -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">Padikkum Thunai</h1>
+        <div class="status-pills" aria-label="System status indicators">
+          <span id="network-pill" class="pill" aria-live="polite">Checking network…</span>
+          <span id="voice-pill" class="pill">Voice: Off</span>
+          <span id="offline-pill" class="pill">Offline cache: Checking…</span>
+        </div>
+      </div>
+
+      <div id="live-status" class="live-status-box" role="status" aria-live="polite" aria-atomic="true">
+        Welcome to Padikkum Thunai. Say open document, or press H for help.
+      </div>
+      <div id="urgent-status" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+    </header>
+
+    <!-- Loading Indicator (dark-themed, zero bright white) -->
+    <div id="loading-banner" class="loading-banner" role="status" aria-live="polite" hidden>
+      Loading document… Please wait.
+    </div>
+
+    <!-- Main Document & Reading Area -->
+    <main id="main-content">
+      <section class="reader-panel" aria-labelledby="reader-heading">
+        <h2 id="reader-heading" class="sr-only">Current Document and Sentence</h2>
+
+        <div class="doc-meta-row">
+          <span id="doc-name">No document loaded</span>
+          <span id="sentence-counter">Sentence 0 of 0</span>
+        </div>
+
+        <div class="doc-meta-row">
+          <span id="speed-indicator">Speed: 1.0x</span>
+          <span id="pause-indicator">Pause: 5 min</span>
+          <span id="lang-indicator">Language: English</span>
+        </div>
+
+        <!-- Spoken Resume Prompt Banner ("Continue from sentence N?") -->
+        <div id="resume-prompt" class="resume-banner" role="region" aria-label="Continue reading prompt" hidden>
+          <p id="resume-prompt-text">Continue from sentence 1?</p>
+          <div class="resume-actions">
+            <button id="btn-resume-yes" type="button" class="big-btn" aria-label="Yes, continue from saved sentence">
+              <span class="btn-icon" aria-hidden="true">✔</span>
+              <span class="btn-label">Yes, Continue</span>
+            </button>
+            <button id="btn-resume-no" type="button" class="big-btn" aria-label="No, start from sentence 1">
+              <span class="btn-icon" aria-hidden="true">⏮</span>
+              <span class="btn-label">Start from Beginning</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Current Sentence Display -->
+        <div id="sentence-display" class="sentence-box" tabindex="0" aria-label="Current sentence text" aria-live="off">
+          Open a PDF, DOCX, TXT, or image file to begin reading.
+        </div>
+
+        <div id="pause-countdown" class="doc-meta-row" aria-live="polite" hidden>
+          <span id="pause-countdown-text">Pausing…</span>
+        </div>
+      </section>
+
+      <!-- Word Helper Display ("I didn't understand that word") -->
+      <section id="word-panel" class="aux-panel" aria-labelledby="word-heading" hidden>
+        <h2 id="word-heading">Word Helper</h2>
+        <p id="word-target"></p>
+        <p id="word-phonetic"></p>
+        <p id="word-meaning"></p>
+        <p id="word-example"></p>
+      </section>
+
+      <!-- Tables Navigator Panel (shown when document contains tables) -->
+      <section id="table-panel" class="aux-panel" aria-labelledby="table-heading" hidden>
+        <h2 id="table-heading">Table Navigator</h2>
+        <p id="table-summary">No table loaded.</p>
+        <p id="table-row-text"></p>
+        <div class="button-grid">
+          <button id="btn-read-table" type="button" class="big-btn" aria-label="Read table">
+            <span class="btn-icon" aria-hidden="true">▤</span>
+            <span class="btn-label">Read Table</span>
+          </button>
+          <button id="btn-prev-row" type="button" class="big-btn" aria-label="Previous table row">
+            <span class="btn-icon" aria-hidden="true">⬆</span>
+            <span class="btn-label">Previous Row</span>
+          </button>
+          <button id="btn-next-row" type="button" class="big-btn" aria-label="Next table row">
+            <span class="btn-icon" aria-hidden="true">⬇</span>
+            <span class="btn-label">Next Row</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Diagrams & Charts Vision / Offline OCR Panel (shown when figures detected) -->
+      <section id="figure-panel" class="aux-panel" aria-labelledby="figure-heading" hidden>
+        <h2 id="figure-heading">Diagrams and Charts</h2>
+        <p id="figure-label"></p>
+        <img id="figure-preview" class="figure-preview" alt="Detected chart or diagram preview">
+        <div class="chart-input-row">
+          <label for="chart-question-input" class="sr-only">Ask a question about this chart or diagram</label>
+          <input id="chart-question-input" type="text" class="dark-input" placeholder="Ask about this chart (e.g. What is the highest bar?)">
+          <button id="btn-ask-chart" type="button" class="big-btn" aria-label="Describe or ask about chart">
+            <span class="btn-icon" aria-hidden="true">📊</span>
+            <span class="btn-label">Describe Chart</span>
+          </button>
+        </div>
+        <p id="figure-answer"></p>
+      </section>
+
+      <!-- Big Button Control Panel -->
+      <section aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="sr-only">Reader Controls</h2>
+
+        <!-- Hidden file input triggered by Open Document button / voice / keyboard -->
+        <input id="file-input" type="file" class="sr-only" accept=".pdf,.docx,.txt,image/*" aria-label="Choose a PDF, DOCX, TXT, or image file">
+
+        <div class="button-grid">
+          <button id="btn-open" type="button" class="big-btn" aria-label="Open document. Shortcut O">
+            <span class="btn-icon" aria-hidden="true">📂</span>
+            <span class="btn-label">Open Document</span>
+          </button>
+
+          <button id="btn-voice" type="button" class="big-btn" aria-pressed="false" aria-label="Toggle voice commands microphone. Shortcut V">
+            <span class="btn-icon" aria-hidden="true">🎙</span>
+            <span class="btn-label">Voice Mic: Off</span>
+          </button>
+
+          <button id="btn-stop" type="button" class="big-btn" aria-label="Stop reading. Shortcut S">
+            <span class="btn-icon" aria-hidden="true">⏹</span>
+            <span class="btn-label">Stop</span>
+          </button>
+
+          <button id="btn-beginning" type="button" class="big-btn" aria-label="Start from beginning. Shortcut B">
+            <span class="btn-icon" aria-hidden="true">⏮</span>
+            <span class="btn-label">Start from Beginning</span>
+          </button>
+
+          <button id="btn-prev" type="button" class="big-btn" aria-label="Previous sentence. Shortcut P">
+            <span class="btn-icon" aria-hidden="true">⬅</span>
+            <span class="btn-label">Previous</span>
+          </button>
+
+          <button id="btn-next" type="button" class="big-btn" aria-label="Next sentence. Shortcut N">
+            <span class="btn-icon" aria-hidden="true">➡</span>
+            <span class="btn-label">Next</span>
+          </button>
+
+          <button id="btn-slower" type="button" class="big-btn" aria-label="Slower reading speed. Shortcut minus">
+            <span class="btn-icon" aria-hidden="true">🐢</span>
+            <span class="btn-label">Slower</span>
+          </button>
+
+          <button id="btn-faster" type="button" class="big-btn" aria-label="Faster reading speed. Shortcut plus">
+            <span class="btn-icon" aria-hidden="true">🐇</span>
+            <span class="btn-label">Faster</span>
+          </button>
+
+          <button id="btn-spell" type="button" class="big-btn" aria-label="Spell last word with examples. Shortcut W">
+            <span class="btn-icon" aria-hidden="true">🔤</span>
+            <span class="btn-label">Spell Last Word</span>
+          </button>
+
+          <button id="btn-pause-time" type="button" class="big-btn" aria-label="Change pause time between sentences">
+            <span class="btn-icon" aria-hidden="true">⏱</span>
+            <span class="btn-label">Pause Time: 5 min</span>
+          </button>
+
+          <button id="btn-theme" type="button" class="big-btn" aria-label="Change color theme. Shortcut T">
+            <span class="btn-icon" aria-hidden="true">🌗</span>
+            <span class="btn-label">Theme: Dark</span>
+          </button>
+
+          <button id="btn-bigger-text" type="button" class="big-btn" aria-label="Make text bigger">
+            <span class="btn-icon" aria-hidden="true">🔍</span>
+            <span class="btn-label">Bigger Text</span>
+          </button>
+
+          <button id="btn-settings" type="button" class="big-btn" aria-label="Open Settings for AI Vision, language, and text size">
+            <span class="btn-icon" aria-hidden="true">⚙</span>
+            <span class="btn-label">Settings</span>
+          </button>
+
+          <button id="btn-help" type="button" class="big-btn" aria-label="Help. Reads all voice commands and keyboard shortcuts aloud. Shortcut H">
+            <span class="btn-icon" aria-hidden="true">❓</span>
+            <span class="btn-label">Help</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Extra-Large Thumb-Reach Controls (min 120px tall) -->
+    <nav class="thumb-bar" aria-label="Primary playback controls">
+      <button id="btn-play-pause" type="button" class="big-btn hero-btn" aria-label="Play or Pause reading. Shortcut Space">
+        <span class="btn-icon" aria-hidden="true">▶</span>
+        <span class="btn-label">Play / Pause</span>
+      </button>
+
+      <button id="btn-replay" type="button" class="big-btn hero-btn" aria-label="Replay current sentence. Shortcut R">
+        <span class="btn-icon" aria-hidden="true">🔁</span>
+        <span class="btn-label">Replay</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Accessible Dark Settings Dialog -->
+  <dialog id="settings-dialog" class="dark-dialog" aria-labelledby="settings-title">
+    <div class="dialog-header">
+      <h2 id="settings-title">Settings</h2>
+      <button id="btn-close-settings" type="button" class="big-btn" style="width:auto; min-width:140px;" aria-label="Close Settings">
+        <span class="btn-icon" aria-hidden="true">✖</span>
+        <span class="btn-label">Close</span>
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label for="setting-language">Reading Language</label>
+      <select id="setting-language" class="dark-select">
+        <option value="en-US">English (en-US)</option>
+        <option value="ta-IN">Tamil (ta-IN)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="setting-pause">Pause Between Sentences (seconds, 0 = no pause)</label>
+      <input id="setting-pause" type="number" min="0" max="3600" step="5" class="dark-input" value="300">
+    </div>
+
+    <div class="form-group">
+      <label for="setting-button-size">Button Size</label>
+      <select id="setting-button-size" class="dark-select">
+        <option value="normal">Normal (72px / 120px)</option>
+        <option value="large">Large (92px / 144px)</option>
+        <option value="xlarge">Extra Large (112px / 168px)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="setting-provider">Chart &amp; Diagram Vision AI Provider (Online)</label>
+      <select id="setting-provider" class="dark-select">
+        <option value="gemini">Google Gemini (Free Tier)</option>
+        <option value="claude">Anthropic Claude API</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="setting-apikey">Vision AI API Key (stored only on this device)</label>
+      <input id="setting-apikey" type="password" class="dark-input" placeholder="Paste Gemini or Claude API key" autocomplete="off">
+    </div>
+
+    <button id="btn-save-settings" type="button" class="big-btn" aria-label="Save settings">
+      <span class="btn-icon" aria-hidden="true">💾</span>
+      <span class="btn-label">Save Settings</span>
+    </button>
+  </dialog>
+
+  <!-- Local Offline Libraries (No CDN requests) -->
+  <script src="./libs/mammoth/mammoth.browser.min.js"></script>
+  <script src="./libs/tesseract/tesseract.min.js"></script>
+  <script src="./libs/vosk/vosk.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Padikkum Thunai icon">
+  <rect width="512" height="512" rx="96" fill="#121212"/>
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#FFC857" stroke-width="16"/>
+  <path d="M132 140h176l72 72v160c0 17.7-14.3 32-32 32H132c-17.7 0-32-14.3-32-32V172c0-17.7 14.3-32 32-32z" fill="#1E1E1E" stroke="#FFC857" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M308 140v72h72" fill="none" stroke="#FFC857" stroke-width="14" stroke-linejoin="round"/>
+  <line x1="152" y1="256" x2="328" y2="256" stroke="#FFC857" stroke-width="16" stroke-linecap="round"/>
+  <line x1="152" y1="304" x2="296" y2="304" stroke="#E8E8E8" stroke-width="16" stroke-linecap="round"/>
+  <line x1="152" y1="352" x2="260" y2="352" stroke="#E8E8E8" stroke-width="16" stroke-linecap="round"/>
+  <path d="M366 286c22 20 22 64 0 84" fill="none" stroke="#FFC857" stroke-width="14" stroke-linecap="round"/>
+  <path d="M394 260c34 34 34 102 0 136" fill="none" stroke="#FFC857" stroke-width="14" stroke-linecap="round"/>
+</svg>
