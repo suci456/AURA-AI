@@ -433,6 +433,22 @@ export class ReadingEngine {
     await this.start();
   }
 
+  /** Jump to question N, matching lines such as "2." "2)" "Q2" or "Question 2". */
+  async goToQuestion(num) {
+    if (!(await this._ensureDocument())) return;
+    const n = Math.round(Number(num));
+    const labelled = new RegExp(`^(?:question|q|கேள்வி)\\s*\\.?\\s*(?:no\\.?\\s*)?${n}(?!\\d)`, 'i');
+    const numbered = new RegExp(`^${n}\\s*[.):](?!\\d)`);
+    const { sentences } = this.doc;
+    let found = sentences.findIndex((s) => labelled.test(s));
+    if (found === -1) found = sentences.findIndex((s) => numbered.test(s));
+    if (found === -1) {
+      await this.tts.announce(`I could not find question ${n} in this document.`);
+      return;
+    }
+    await this.goToSentence(found + 1);
+  }
+
   /** Set playback speed within [0.5, 2.0] and announce. */
   async setSpeed(newSpeed) {
     const rounded = Math.round(Number(newSpeed) * 10) / 10;

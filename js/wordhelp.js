@@ -102,6 +102,30 @@ export class WordHelper {
     };
   }
 
+  /** Spell every word of a sentence. One-letter words get an example, e.g. "A, Apple". */
+  async spellSentence(sentence, { lang = 'en-US' } = {}) {
+    const words = String(sentence || '').match(/[\p{L}\p{M}\p{N}'’]+/gu) || [];
+    if (!words.length) {
+      await this.tts.announce('No sentence selected yet. Open a document and start reading first.');
+      return;
+    }
+    const segmenter = new Intl.Segmenter(lang, { granularity: 'grapheme' });
+    let interrupt = true;
+    for (const word of words) {
+      const chars = Array.from(segmenter.segment(word), (s) => s.segment)
+        .filter((ch) => /[\p{L}\p{N}]/u.test(ch))
+        .map((ch) => ch.toUpperCase());
+      if (!chars.length) continue;
+      const example = chars.length === 1 ? PHONETIC_MAP[chars[0]] : null;
+      const text = example
+        ? `${chars[0]}, ${example}.`
+        : chars.length === 1 ? `${word}.` : `${word}. ${chars.join('. ')}.`;
+      const result = await this.tts.speak(text, { lang, rate: 0.65, interrupt, updateStatus: true });
+      if (result.interrupted) return;
+      interrupt = false;
+    }
+  }
+
   /**
    * Look up word meaning and sample sentence:
    * 1. Check bundled offline dictionary.json (exact, then simple inflection stems)

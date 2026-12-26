@@ -20,10 +20,11 @@ export const VOSK_COMMAND_GRAMMAR = [
   'start from beginning', 'beginning', 'next sentence', 'next',
   'previous sentence', 'previous', 'replay sentence', 'replay',
   'replay last two sentences', 'replay last 2 sentences',
-  'go to sentence number', 'sentence number', 'faster', 'slower', 'speed',
+  'go to sentence number', 'sentence number',
+  'go to question number', 'go to question', 'question number', 'faster', 'slower', 'speed',
   'no pause', 'pause seconds', 'pause minutes',
   'read in tamil', 'read in english', 'tamil', 'english',
-  'spell word', 'slow word', 'repeat word', "i didn't understand", 'i did not understand',
+  'spell word', 'spell words', 'spell sentence', 'slow word', 'repeat word', "i didn't understand", 'i did not understand',
   'read table', 'next row', 'previous row', 'read column',
   'describe chart', 'give summary', 'what is the highest bar',
   'dark', 'amber on black', 'amber', 'soft grey', 'soft gray',
@@ -139,6 +140,13 @@ export function parseVoiceCommand(rawTranscript, { hasFigure = false } = {}) {
     if (Number.isFinite(n)) return { action: 'goto_sentence', number: n };
   }
 
+  // Go to question number N
+  const questionMatch = text.match(/^(?:go to |goto )?(?:the )?question(?: number| no\.?)?\s+(.+)$/);
+  if (questionMatch) {
+    const n = parseSpokenNumber(questionMatch[1]);
+    if (Number.isFinite(n)) return { action: 'goto_question', number: n };
+  }
+
   // Speed commands
   if (/^(faster|speed up|increase speed)$/.test(text)) return { action: 'faster' };
   if (/^(slower|slow down|decrease speed)$/.test(text)) return { action: 'slower' };
@@ -151,6 +159,11 @@ export function parseVoiceCommand(rawTranscript, { hasFigure = false } = {}) {
   // Language switching
   if (/\bread in tamil\b|^tamil$/.test(text)) return { action: 'lang_tamil' };
   if (/\bread in english\b|^english$/.test(text)) return { action: 'lang_english' };
+
+  // Spell every word of the current sentence
+  if (/^(spell words|spell (?:the |this )?sentence|spell all(?: the)? words)$/.test(text)) {
+    return { action: 'spell_sentence' };
+  }
 
   // Word assistance ("I didn't understand <word>", "spell word", "repeat word <word>", "slow word")
   if (/^(spell word|spell last word|spell that word)$/.test(text)) {
