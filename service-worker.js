@@ -4,7 +4,7 @@
  * Vosk-browser + small English model, and the 5,200-word offline dictionary.
  */
 
-const CACHE_NAME = 'padikkum-thunai-v1';
+const CACHE_NAME = 'padikkum-thunai-v3';
 
 const PRECACHE_URLS = [
   './',

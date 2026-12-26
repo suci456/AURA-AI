@@ -347,11 +347,11 @@ async function speakHelp() {
   const helpText =
     'Padikkum Thunai help. ' +
     'Voice commands: open document, start, stop, pause, continue, start from beginning, ' +
-    'next sentence, previous sentence, replay sentence, replay last 2 sentences, go to sentence number 5. ' +
+    'next sentence, previous sentence, replay sentence, replay last 2 sentences, go to sentence number 5, go to question number 2. ' +
     'Speed: faster, slower, speed 1.2. ' +
     'Pause time: pause 10 seconds, pause 5 minutes, no pause. ' +
     'Language: read in Tamil, read in English. ' +
-    'Word help: spell word, slow word, or I didn\'t understand followed by a word. ' +
+    'Word help: spell word, spell words for the whole sentence, slow word, or I didn\'t understand followed by a word. ' +
     'Tables and charts: read table, next row, previous row, read column Age, or ask any chart question. ' +
     'Appearance: dark, amber on black, soft grey, bigger text, smaller text, bigger buttons, smaller buttons. ' +
     'Keyboard shortcuts: Space plays or pauses, S stops, N next, P previous, R replay, B beginning, ' +
@@ -415,6 +415,9 @@ async function handleVoiceTranscript(transcript) {
     case 'goto_sentence':
       await reader.goToSentence(cmd.number);
       break;
+    case 'goto_question':
+      await reader.goToQuestion(cmd.number);
+      break;
     case 'faster':
       await reader.faster();
       break;
@@ -437,6 +440,12 @@ async function handleVoiceTranscript(transcript) {
       const target = cmd.word || reader.getCurrentTargetWord();
       await reader.stop({ silent: true });
       await wordHelper.explainWord(target, { mode: 'spell', lang: settings.language });
+      break;
+    }
+    case 'spell_sentence': {
+      const sentence = reader.doc?.sentences?.[reader.index] || '';
+      await reader.stop({ silent: true });
+      await wordHelper.spellSentence(sentence, { lang: settings.language });
       break;
     }
     case 'slow_word': {
