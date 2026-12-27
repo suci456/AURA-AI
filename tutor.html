@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padikkum Thunai Tutor</title>
+<link rel="manifest" href="tutor-manifest.json">
+<style>
+body{margin:0;background:#001233;color:#fff;font:1.25rem/1.6 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:1rem}
+button,input,select,label.file{font:inherit;width:100%;box-sizing:border-box;margin:.35rem 0;padding:.9rem;border-radius:.6rem;border:3px solid #ffd60a;background:#001233;color:#fff;display:block;text-align:center}
+#talk{background:#ffd60a;color:#001233;font-size:2rem;font-weight:700;min-height:35vh}
+:focus-visible,label.file:focus-within{outline:4px solid #fff;outline-offset:3px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#log p{white-space:pre-wrap;border-bottom:1px solid #456;padding-bottom:.5rem}
+a{color:#ffd60a}
+summary{padding:.8rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Padikkum Thunai Tutor</h1>
+<button id="talk">🎤 பேசு / Speak</button>
+<button id="stop">⏹ நிறுத்து / Stop</button>
+<label class="file">📄 Document / படம் திற<input type="file" id="file" accept=".pdf,.txt,image/*"></label>
+<button data-ask="Start a practice test for my exam. Ask one question at a time with four options, wait for my answer, explain it, and keep score.">📝 Test</button>
+<button data-ask="If a previous year question paper is attached, test me from it one question at a time. If not, tell me how to get the official paper and upload it here.">🗂 Previous year paper</button>
+<button data-ask="Tell me 5 important recent current affairs for my exam, with dates.">📰 Current affairs</button>
+<details>
+<summary>⬇ TNPSC Group 4 papers (official)</summary>
+<p>Paper-ஐ download செய்து, மேலே உள்ள Document button-ல் திறக்கவும்.</p>
+<p><a href="https://www.tnpsc.gov.in/english/Tentativesubjects.aspx?key=58ff38aa-81fc-453e-9bd9-517996eccbbb" target="_blank" rel="noopener">Group 4 2025 question paper</a><br><a href="https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_2025_CCSE_IV_FINAL_ANSWER_KEY.pdf" target="_blank" rel="noopener">Group 4 2025 final answer key</a></p>
+<p><a href="https://www.tnpsc.gov.in/english/Tentativesubjects.aspx?key=e3561976-cea2-4f11-bda8-0911fce6b16e" target="_blank" rel="noopener">Group 4 2024 question paper</a><br><a href="https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/01_2024_Final%20_Answer_Key_GT_GE.pdf" target="_blank" rel="noopener">Group 4 2024 final answer key</a></p>
+<p><a href="https://www.tnpsc.gov.in/english/Tentativesubjects.aspx?key=5a2669fc-f1a6-433d-8eef-f4c1fda22cf9" target="_blank" rel="noopener">Group 4 2022 question paper</a><br><a href="https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/07_22_GR_IV_FINAL_KEY.pdf" target="_blank" rel="noopener">Group 4 2022 final answer key</a></p>
+<p><a href="https://www.tnpsc.gov.in/english/Tentativesubjects.aspx?key=fc89ca57-c1e9-40d0-a811-6cdba4f79870" target="_blank" rel="noopener">Group 4 2019 question paper</a><br><a href="https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/2019_19_GR_IV_FINANS_KEY.pdf" target="_blank" rel="noopener">Group 4 2019 final answer key</a></p>
+<p><a href="https://www.tnpsc.gov.in/english/Tentativesubjects.aspx?key=f9920fd6-f999-45bc-ad21-bc5a644c6880" target="_blank" rel="noopener">Group 4 2018 question paper</a><br><a href="https://www.tnpsc.gov.in/Document/Answerkeyfinalresult/GROUP_IV_FIN_ANS_KEY_23_2017.pdf" target="_blank" rel="noopener">Group 4 2018 final answer key</a></p>
+</details>
+<details>
+<summary>🌐 Other exams: official websites</summary>
+<p><a href="https://www.tnpsc.gov.in" target="_blank" rel="noopener">TNPSC official website</a></p>
+<p><a href="https://upsc.gov.in" target="_blank" rel="noopener">UPSC official website</a></p>
+<p><a href="https://ssc.gov.in" target="_blank" rel="noopener">SSC official website</a></p>
+<p><a href="https://www.ibps.in" target="_blank" rel="noopener">IBPS (Bank) official website</a></p>
+<p><a href="https://trb.tn.gov.in" target="_blank" rel="noopener">TRB official website</a></p>
+<p><a href="https://www.tnusrb.tn.gov.in" target="_blank" rel="noopener">Police (TNUSRB) official website</a></p>
+<p><a href="https://www.rrbchennai.gov.in" target="_blank" rel="noopener">Railway (RRB Chennai) official website</a></p>
+</details>
+<div id="log"></div>
+<details>
+<summary>Settings</summary>
+<label>Language<select id="lang"><option value="ta-IN">தமிழ்</option><option value="en-IN">English</option></select></label>
+<label>Exam<input id="exam" value="TNPSC Group 4" list="exams"></label><datalist id="exams"><option value="TNPSC Group 4"><option value="TNPSC Group 2"><option value="TN TRB / TET"><option value="TNUSRB Police"><option value="UPSC Civil Services"><option value="SSC CGL"><option value="SSC CHSL"><option value="IBPS Bank Clerk / PO"><option value="RRB Railway"></datalist><label hidden></label>
+<label>Gemini API key<input id="key" type="password" autocomplete="off"></label>
+<button id="clear">Clear chat and document</button>
+</details>
+<p><a href="index.html" style="color:#ffd60a">Document reader</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const read = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
+const cfg = read('tutor_cfg') || {};
+let history = read('tutor_history') || [], doc = null, run = 0, rec = null, busy = false;
+const appKey = read('padikkum_thunai_state_v1')?.apiKey || '';
+for (const id of ['lang','exam','key']) {
+  if (cfg[id]) $(id).value = cfg[id];
+  $(id).onchange = () => { cfg[id] = $(id).value.trim(); save('tutor_cfg', cfg) };
+}
+if (!$('key').value && appKey.startsWith('AI')) $('key').value = appKey;
+const say = (ta, en) => speak($('lang').value === 'ta-IN' ? ta : en, false);
+function show(who, text) {
+  const p = document.createElement('p'); p.textContent = who + ': ' + text; $('log').prepend(p);
+}
+function stopAll() { run++; speechSynthesis.cancel(); rec?.abort(); rec = null; busy = false }
+function speak(text, thenListen) {
+  speechSynthesis.cancel();
+  const mine = ++run, lang = $('lang').value;
+  const parts = text.replace(/[*#`_]/g, '').match(/[^.?!\n]{1,180}[.?!\n]*/g) || [];
+  let i = 0;
+  (function next() {
+    if (mine !== run) return;
+    if (i >= parts.length) { if (thenListen) listen(); return }
+    const u = new SpeechSynthesisUtterance(parts[i++]);
+    u.lang = lang; u.rate = 0.9; u.onend = next;
+    speechSynthesis.speak(u);
+  })();
+}
+function listen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return say('இந்த browser-ல் mic வேலை செய்யாது. Chrome பயன்படுத்துங்கள்.', 'Voice input needs Chrome.');
+  stopAll();
+  rec = new SR(); rec.lang = $('lang').value;
+  rec.onresult = e => ask(e.results[0][0].transcript);
+  rec.onerror = e => {
+    if (e.error !== 'aborted') say('கேட்கவில்லை. Speak button-ஐ மீண்டும் அழுத்துங்கள்.', 'I did not hear you. Press Speak again.');
+  };
+  rec.start(); navigator.vibrate?.(150);
+}
+async function ask(text) {
+  if (busy) return;
+  if (/^(stop|நிறுத்து)$/i.test(text.trim())) return stopAll();
+  const key = $('key').value.trim();
+  if (!key) return say('Settings-ல் Gemini API key போடுங்கள்.', 'Add your Gemini API key in Settings.');
+  stopAll(); busy = true;
+  const mine = run;
+  show('நீங்கள்', text);
+  say('யோசிக்கிறேன்.', 'Thinking.');
+  const system = `You are a patient, warm spoken tutor for a blind student preparing for ${$('exam').value}. Today is ${new Date().toDateString()}. Reply in ${$('lang').value === 'ta-IN' ? 'simple Tamil' : 'simple English'}. Your words are read aloud: short sentences, no tables, symbols or markdown. Explain simply with an everyday example. When a document or image is attached, read its text exactly if asked, and describe every chart or diagram fully: title, labels, values, arrows, trend, meaning. Say when you cannot read something or are unsure. Never invent a previous year question; label your own questions as practice questions. Previous year booklets may have the right option tick-marked: never reveal or hint at it before she answers. End by inviting a doubt or waiting for her answer.`;
+  const contents = [...history, { role: 'user', parts: [{ text }] }].map((m, i) =>
+    i === 0 && doc ? { ...m, parts: [doc, ...m.parts] } : m);
+  const call = tools => fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, tools })
+  });
+  try {
+    let res = await call([{ google_search: {} }]), live = res.ok;
+    if (!res.ok) res = await call();
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    let answer = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
+    if (!answer) throw new Error('empty');
+    if (!live && /current affairs|நடப்பு/i.test(text)) answer = ($('lang').value === 'ta-IN' ? 'கவனம், இவை பழைய தகவலாக இருக்கலாம். ' : 'Note, this may be out of date. ') + answer;
+    if (mine !== run) return;
+    history = [...history, { role: 'user', parts: [{ text }] }, { role: 'model', parts: [{ text: answer }] }].slice(-20);
+    save('tutor_history', history);
+    show('Tutor', answer); busy = false; speak(answer, true);
+  } catch (e) {
+    if (mine !== run) return;
+    busy = false;
+    show('Error', e.message);
+    if (e.message === '429') say('இலவச limit முடிந்தது. கொஞ்ச நேரம் கழித்து கேளுங்கள்.', 'Free limit reached. Try again later.');
+    else say('பதில் கிடைக்கவில்லை. Internet மற்றும் API key சரிபாருங்கள்.', 'No answer. Check internet and API key.');
+  }
+}
+$('talk').onclick = listen;
+$('stop').onclick = stopAll;
+document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => ask(b.dataset.ask));
+$('file').onchange = e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 14e6) return say('File பெரியது. 14 MB-க்கு குறைவாக தேர்வு செய்யுங்கள்.', 'File is too large. Choose under 14 MB.');
+  const r = new FileReader();
+  r.onload = () => {
+    stopAll(); history = [];
+    doc = { inlineData: { mimeType: f.type || 'text/plain', data: r.result.split(',')[1] } };
+    say('Document திறந்தாச்சு. Speak அழுத்தி, படி அல்லது விளக்கு என்று சொல்லுங்கள்.', 'Document ready. Press Speak and say read it or explain it.');
+  };
+  r.readAsDataURL(f);
+};
+$('clear').onclick = () => { stopAll(); history = []; doc = null; $('log').textContent = ''; save('tutor_history', []) };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') stopAll();
+  if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); listen() }
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js');
+</script>
+</body>
+</html>
